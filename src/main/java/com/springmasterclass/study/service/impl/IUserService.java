@@ -1,10 +1,9 @@
 package com.springmasterclass.study.service.impl;
 
 
-import com.springmasterclass.study.common.ApiResponse;
 import com.springmasterclass.study.dto.record.UserRequest;
 import com.springmasterclass.study.dto.response.UserResponse;
-import com.springmasterclass.study.entity.User;
+import com.springmasterclass.study.entity.user.User;
 import com.springmasterclass.study.mapper.UserMapper;
 import com.springmasterclass.study.repository.UserRepository;
 import com.springmasterclass.study.service.UserService;

@@ -1,10 +1,9 @@
 package com.springmasterclass.study.service.impl;
 
 import com.springmasterclass.study.dto.record.ProductResponse;
-import com.springmasterclass.study.entity.Product;
+import com.springmasterclass.study.entity.product.Product;
 import com.springmasterclass.study.mapper.ProductMapper;
 import com.springmasterclass.study.repository.ProductRepository;
-import com.springmasterclass.study.repository.specification.ProductSpecification;
 import com.springmasterclass.study.service.ProductService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

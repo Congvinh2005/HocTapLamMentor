@@ -1,7 +1,7 @@
 package com.springmasterclass.study.config;
 
 import com.springmasterclass.study.dto.response.UserResponse;
-import com.springmasterclass.study.entity.User;
+import com.springmasterclass.study.entity.user.User;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.context.annotation.Bean;

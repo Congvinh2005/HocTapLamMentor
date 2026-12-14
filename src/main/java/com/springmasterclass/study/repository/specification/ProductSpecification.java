@@ -1,6 +1,6 @@
 package com.springmasterclass.study.repository.specification;
 
-import com.springmasterclass.study.entity.Product;
+import com.springmasterclass.study.entity.product.Product;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;

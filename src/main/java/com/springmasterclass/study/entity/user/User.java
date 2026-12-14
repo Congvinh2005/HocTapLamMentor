@@ -1,12 +1,11 @@
-package com.springmasterclass.study.entity;
+package com.springmasterclass.study.entity.user;
 
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.stereotype.Component;
 
 @Entity
-@Table(name = "users")
+@Table(name = "tl_user")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,8 +18,7 @@ public class User {
     private String name;
     private String address;
 
-    @Column(name ="phone_number", length = 10)
-    private String phone;
+    @Column(name = "phone", length = 10)    private String phone;
     @Column(unique = true)
     private String email;
     private String username;

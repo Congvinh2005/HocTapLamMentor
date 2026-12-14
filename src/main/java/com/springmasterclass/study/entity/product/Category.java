@@ -1,4 +1,4 @@
-package com.springmasterclass.study.entity;
+package com.springmasterclass.study.entity.product;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "categorys")
+@Table(name = "category")
 @Getter
 @Setter
 @NoArgsConstructor

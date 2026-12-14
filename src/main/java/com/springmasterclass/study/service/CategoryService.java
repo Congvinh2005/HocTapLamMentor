@@ -2,7 +2,7 @@ package com.springmasterclass.study.service;
 
 import com.springmasterclass.study.dto.record.CategoryRequest;
 import com.springmasterclass.study.dto.record.CategoryResponse;
-import com.springmasterclass.study.entity.Category;
+import com.springmasterclass.study.entity.product.Category;
 
 import java.util.List;
 

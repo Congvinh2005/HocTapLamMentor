@@ -1,6 +1,6 @@
 package com.springmasterclass.study.repository;
 
-import com.springmasterclass.study.entity.Patient;
+import com.springmasterclass.study.entity.user.Patient;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

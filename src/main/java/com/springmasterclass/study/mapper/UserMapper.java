@@ -3,13 +3,11 @@ package com.springmasterclass.study.mapper;
 
 import com.springmasterclass.study.dto.record.UserRequest;
 import com.springmasterclass.study.dto.response.UserResponse;
-import com.springmasterclass.study.entity.User;
-import org.mapstruct.BeanMapping;
+import com.springmasterclass.study.entity.user.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
