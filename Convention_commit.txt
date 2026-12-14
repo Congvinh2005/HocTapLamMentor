@@ -1,0 +1,14 @@
+chia ra các commit nhỏ cho tôi với A standard commit message convention follows the Conventional Commits format of <type>(<scope>): <description> to keep project history clean and readable.
+Structure Format
+• Header: Contains a mandatory type, an optional scope in parentheses, and a short description.
+• Body: Optional detailed text explaining the motivation and why behind the change, separated from the header by a blank line.
+• Footer: Optional section for tracking issue references or noting breaking changes.
+Common Commit Types
+• feat: Introduces a new feature to the codebase.
+• fix: Patches or fixes a bug.
+• docs: Changes only to documentation.
+• style: Formatting, missing semicolons, or white-space updates that do not change code behavior.
+• refactor: Rewriting or restructuring code without adding features or fixing bugs.
+• test: Adding missing tests or correcting existing ones.
+• chore: Maintenance tasks, dependency updates, or tool configurations.
+Best bằng tiếng việt
