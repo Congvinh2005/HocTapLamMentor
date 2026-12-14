@@ -1,0 +1,1 @@
+ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS last_first_login TIMESTAMP NULL;
