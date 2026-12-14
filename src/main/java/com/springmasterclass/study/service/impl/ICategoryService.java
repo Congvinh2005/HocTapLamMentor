@@ -1,67 +1,147 @@
 package com.springmasterclass.study.service.impl;
 
+
+import com.springmasterclass.study.dto.record.CategoryRequest;
+import com.springmasterclass.study.dto.record.CategoryResponse;
+import com.springmasterclass.study.dto.record.ProductRequest;
+import com.springmasterclass.study.entity.Category;
+import com.springmasterclass.study.entity.Product;
+import com.springmasterclass.study.mapper.CategoryMapper;
+import com.springmasterclass.study.repository.CategoryRepository;
+import com.springmasterclass.study.repository.ProductRepository;
 import com.springmasterclass.study.service.CategoryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Objects;
+
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ICategoryService implements CategoryService {
 
-    // TODO [Bước 5.1]: Inject các dependency cần thiết (vì có @RequiredArgsConstructor + makeFinal = true nên chỉ cần khai báo field):
-    // - CategoryRepository categoryRepository;
-    // - ProductRepository productRepository;
-    // - ProductMapper productMapper; (hoặc tự viết hàm helper map Product -> ProductResponse)
+    ProductRepository productRepository;
+    CategoryRepository categoryRepository;
+    CategoryMapper categoryMapper;
 
-    // TODO [Bước 5.2]: Implement createCategory(CategoryRequest request) — [Yêu cầu 1: Tạo category kèm danh sách product mới]
-    // 1. Gắn @Transactional
-    // 2. Tạo mới entity Category với name từ request.
-    // 3. Nếu request.products() != null:
-    //    - Duyệt từng ProductRequest -> tạo mới entity Product (name, price, status).
-    //    - Gọi category.addProduct(product) để đồng bộ quan hệ 2 chiều (đảm bảo product.setCategory(category) được gọi!).
-    // 4. Gọi Category saved = categoryRepository.save(category);
-    //    => Nhờ CascadeType.PERSIST, Hibernate sẽ tự động INSERT cả Category và tất cả Product mới.
-    // 5. Map `saved` sang CategoryResponse và return.
+    @Override
+    public Category createCategory(CategoryRequest request) {
+        Category category = categoryMapper.toEntity(request);
 
-    // TODO [Bước 5.3]: Implement updateCategory(Long id, CategoryRequest request) — [Yêu cầu 2: Cập nhật category, thêm product mới, xóa product khỏi list và xóa luôn khỏi DB]
-    // 1. Gắn @Transactional
-    // 2. Tìm Category theo id (dùng categoryRepository.findByIdWithProducts(id), nếu không tồn tại -> ném RuntimeException).
-    // 3. Cập nhật tên category: category.setName(request.name()).
-    // 4. Đồng bộ danh sách products theo request.products() (nếu request.products() == null thì coi như list rỗng):
-    //    a) XÓA các product không còn nằm trong danh sách gửi lên:
-    //       - Lấy tập Set<Long> incomingIds gồm các item.id() != null trong request.products().
-    //       - Tìm các Product trong category.getProducts() có id KHÔNG thuộc incomingIds:
-    //         * Dùng Iterator hoặc removeIf để gỡ khỏi category.getProducts() và gọi p.setCategory(null).
-    //         * Nếu bật orphanRemoval = true: Hibernate sẽ TỰ ĐỘNG chạy SQL DELETE các product bị gỡ ra khỏi list!
-    //         * Nếu KHÔNG bật orphanRemoval = true: gom các product bị gỡ vào 1 list tạm và gọi productRepository.deleteAll(removedProducts).
-    //    b) THÊM MỚI hoặc CẬP NHẬT các product trong request.products():
-    //       - Nếu item.id() == null => Product mới: tạo entity Product mới rồi gọi category.addProduct(newProduct)
-    //         (nhờ CascadeType.MERGE / PERSIST, Hibernate tự INSERT).
-    //       - Nếu item.id() != null => Product đã có trong category: tìm Product tương ứng theo id trong category.getProducts()
-    //         và cập nhật lại name, price, status (nếu không tìm thấy id đó trong category -> ném RuntimeException).
-    // 5. Gọi Category updated = categoryRepository.save(category);
-    // 6. Map `updated` sang CategoryResponse và return.
 
-    // TODO [Bước 5.4]: Implement deleteCategory(Long id) — [Yêu cầu 3: Xóa category nhưng KHÔNG ĐƯỢC XÓA product]
-    // 1. Gắn @Transactional
-    // 2. Kiểm tra category có tồn tại không:
-    //    - Nếu !categoryRepository.existsById(id) -> ném RuntimeException("Không tìm thấy category").
-    // 3. Gỡ liên kết Product khỏi Category rồi mới xóa Category (CHÚ Ý BẪY JPA!):
-    //    - TRƯỜNG HỢP 1 (Bạn đang bật orphanRemoval = true ở Category.products):
-    //      * KHÔNG gọi categoryRepository.delete(category) và KHÔNG gọi category.getProducts().clear()
-    //        vì orphanRemoval = true sẽ tự động xóa luôn tất cả Product trong DB!
-    //      * Làm đúng bằng 2 câu JPQL:
-    //        (1) productRepository.detachProductsFromCategory(id);   // UPDATE products SET category_id = NULL WHERE category_id = ?
-    //        (2) categoryRepository.deleteCategoryByIdOnly(id);      // DELETE FROM categorys WHERE id = ?
-    //    - TRƯỜNG HỢP 2 (Bạn KHÔNG bật orphanRemoval = true ở Category.products):
-    //      * Load category kèm products -> duyệt từng product gọi product.setCategory(null) -> category.getProducts().clear()
-    //      * Gọi categoryRepository.delete(category) -> vì không có CascadeType.REMOVE và orphanRemoval=false nên Product được giữ lại!
-    // 4. Mở console xem log SQL: phải thấy UPDATE products SET category_id = null và DELETE FROM categorys, TUYỆT ĐỐI KHÔNG có DELETE FROM products!
+//        Cách 1 : gọi hàm addproduct có để add liên kết 2 chiều
+        if (Objects.nonNull(request.products())){
+            for(ProductRequest product : request.products()){
+                Product pro = categoryMapper.toProductEntity(product);
+                category.addProduct(pro);
+            }
 
-    // TODO [Bước 5.5]: (Khuyến khích) Implement getCategoryById(Long id), getAllCategories() (@Transactional(readOnly = true))
-    // và viết 1 hàm private helper `toCategoryResponse(Category category)` để tái sử dụng cho gọn code.
+        }
+        return categoryRepository.save(category);
+        }
+
+//        // Cách 2 : k dùng addProduct bên phía entity nữa
+//        List<Product> productList = new ArrayList<>();
+//
+//        if (Objects.nonNull(request.products())) {
+//            for (ProductRequest product : request.products()) {
+//                Product pro = categoryMapper.toProductEntity(product);
+//                pro.setCategory(category);
+//                productList.add(pro);
+//            }
+//        }
+//
+//        category.setProducts(productList);
+//
+//        // Cách viết code gọn hơn :
+/// /        category.setProducts(
+/// /                request.products() == null
+/// /                        ? new ArrayList<>()
+/// /                        : request.products().stream()
+/// /                        .map(categoryMapper::toProductEntity)
+/// /                        .peek(product -> product.setCategory(category))
+/// /                        .toList()
+/// /        );
+//        return categoryRepository.save(category);
+//    }
+
+
+
+    // Cập nhật Category
+    @Override
+    public CategoryResponse updateCategory(Long carId, CategoryRequest request) {
+            Category category = categoryRepository.findById(carId).orElseThrow(() -> new RuntimeException("Category not found"));
+
+            category.setName(request.name());
+
+            // Lấy tất cả ID của những Product có trong request mới, bỏ qua các Product chưa có ID
+        List<Long>  newProducstsIds = Objects.nonNull(request.products())
+                ? request.products().stream().map(ProductRequest::id).filter(Objects::nonNull).toList()
+                : List.of();
+
+        // Xoá các product mà không còn nằm trong thằng dto hay request mới nữa
+        //Nếu ID Product hiện tại không nằm trong danh sách ID mới thì xóa Product đó.
+        category.getProducts().removeIf(product -> !newProducstsIds.contains(product.getId()));
+
+        // Thêm và cập nhật product mới
+        if (Objects.nonNull(request.products())){
+            for(ProductRequest pDto : request.products()){
+               if(pDto.id() == null){
+                    Product newProduct = categoryMapper.toProductEntity(pDto);
+                    category.addProduct(newProduct);
+               }else {
+                   Product existing = category.getProducts().stream()
+                           .filter(product -> product.getId().equals(pDto.id()))
+                           .findFirst()
+                           .orElse(null);
+                   if(existing != null){
+                       existing.setName(pDto.name());
+                       existing.setPrice(pDto.price());
+                   }
+               }
+            }
+        }
+        Category saved = categoryRepository.saveAndFlush(category);
+        return categoryMapper.toResponse(saved);
+    }
+
+    @Override
+    public void deleteCategory(Long carId) {
+        Category category = categoryRepository.findById(carId).orElseThrow(()-> new RuntimeException("Không tìm thấy category"));
+        categoryRepository.delete(category);
+
+    }
+
+    // TODO [GetID - Bước 4]: Implement getID(Long id) (nhớ đổi kiểu trả về thành CategoryResponse khớp với CategoryService)
+    // 1. Gắn @Transactional(readOnly = true) cho tối ưu query chỉ đọc
+    // 2. Gọi categoryRepository.findByIdWithProducts(id) (đã viết LEFT JOIN FETCH sẵn trong CategoryRepository để lấy luôn products trong 1 câu SQL, tránh N+1)
+    // 3. Nếu không tìm thấy -> .orElseThrow(() -> new RuntimeException("Không tìm thấy category với id: " + id))
+    // 4. Map entity vừa tìm được sang DTO bằng categoryMapper.toResponse(category) rồi return
+    @Transactional(readOnly = true)
+    @Override
+    public CategoryResponse getID(Long id) {
+        Category category = categoryRepository.findByIdWithProducts(id).orElseThrow(()-> new RuntimeException("Không tìm thấy category với id: \" + id"));
+        return categoryMapper.toResponse(category);
+    }
+
+    // TODO [GetAll - Bước 4]: Implement getAll() (nhớ bỏ tham số CategoryRequest và đổi kiểu trả về thành List<CategoryResponse>)
+    // 1. Gắn @Transactional(readOnly = true)
+    // 2. Gọi List<Category> categories = categoryRepository.findAllWithProducts(); (tránh N+1 nhờ LEFT JOIN FETCH)
+    // 3. Map từng Category sang CategoryResponse rồi return:
+    //    - Cách 1: return categories.stream().map(categoryMapper::toResponse).toList();
+    //    - Cách 2: return categoryMapper.toResponseList(categories); (nếu đã khai báo trong CategoryMapper)
+    @Transactional(readOnly = true)
+    @Override
+    public List<CategoryResponse> getAll() {
+        List<Category> categories = categoryRepository.findAllWithProducts();
+        return categoryMapper.toResponseList(categories);
+    }
+
 
 }
