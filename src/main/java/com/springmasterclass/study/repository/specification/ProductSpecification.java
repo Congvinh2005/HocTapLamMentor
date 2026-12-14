@@ -20,7 +20,7 @@ public class ProductSpecification {
             }
             if(StringUtils.hasText(category)){
                 // TODO [Bước 1.5]: Sau khi đổi Product.category sang Entity Category, sửa root.get("category") thành root.get("category").get("name")
-                predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("category")), "%" + category.toLowerCase() + "%"));
+                predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("category").get("name")), "%" + category.toLowerCase() + "%"));
             }
 
 
