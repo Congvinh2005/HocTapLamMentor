@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS ${schemaName}.user_table_test (
+CREATE TABLE IF NOT EXISTS user_table_test (
       id BIGSERIAL PRIMARY KEY,
       username VARCHAR(50) NOT NULL UNIQUE,
       email VARCHAR(100) NOT NULL UNIQUE,
