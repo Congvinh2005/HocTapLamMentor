@@ -26,8 +26,8 @@ public class CategoryController extends BassController {
     ICategoryService categoryService;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Category>> createCategory(@Valid @RequestBody CategoryRequest request){
-        Category create = categoryService.createCategory(request);
+    public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(@Valid @RequestBody CategoryRequest request){
+        CategoryResponse create = categoryService.createCategory(request);
         return new ResponseEntity<>(createSuccessResponse(create), HttpStatus.CREATED);
     }
 

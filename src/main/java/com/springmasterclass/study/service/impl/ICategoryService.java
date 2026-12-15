@@ -31,7 +31,7 @@ public class ICategoryService implements CategoryService {
     CategoryMapper categoryMapper;
 
     @Override
-    public Category createCategory(CategoryRequest request) {
+    public CategoryResponse createCategory(CategoryRequest request) {
         Category category = categoryMapper.toEntity(request);
 
 
@@ -43,8 +43,12 @@ public class ICategoryService implements CategoryService {
             }
 
         }
-        return categoryRepository.save(category);
+        Category saved = categoryRepository.save(category);
+        return categoryMapper.toResponse(saved);
         }
+
+
+
 
 //        // Cách 2 : k dùng addProduct bên phía entity nữa
 //        List<Product> productList = new ArrayList<>();
