@@ -5,14 +5,12 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
-import java.util.Base64;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @Service
@@ -24,13 +22,23 @@ public class JwtService {
     private Long expiration;
 
     // Chuẩn bị thông tin bổ sung của  người dùng
-    public String generateToken(UserDetails userDetails){
-        Map<String,Object> claims = new HashMap<>();
-
-        // ví dụ : You can add role: claims.put("roles", userDetails.getAuthorities();
-        return  createToken(claims, userDetails.getUsername());
-
+//    public String generateToken(UserDetails userDetails){
+//        Map<String,Object> claims = new HashMap<>();
+//
+//        // ví dụ : You can add role: claims.put("roles", userDetails.getAuthorities();
+//        return  createToken(claims, userDetails.getUsername());
+//    }
+    public String generateToken(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+        claims.put("roles", roles);
+        return createToken(claims, userDetails.getUsername());
     }
+
+
+
     // Create token
     // Thực hiện tạo Jwt
     private String createToken(Map<String, Object> claims, String subject) {
@@ -55,6 +63,10 @@ public class JwtService {
         return extractClaims(token, Claims::getSubject);
     }
 
+    @SuppressWarnings("unchecked")
+    public List<String> extractRoles(String token) {
+        return extractClaims(token, claims -> claims.get("roles", List.class));
+    }
     //Trích xuất thông tin từ JWT
     public <T> T extractClaims(String token, Function<Claims,T> claimsResolver){
         final Claims claims = extracAllClaims(token);  //Claims: Kiểu dữ liệu đại diện cho Payload JWT.
