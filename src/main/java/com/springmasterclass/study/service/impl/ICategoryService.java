@@ -33,50 +33,16 @@ public class ICategoryService implements CategoryService {
     @Override
     public CategoryResponse createCategory(CategoryRequest request) {
         Category category = categoryMapper.toEntity(request);
-
-
 //        Cách 1 : gọi hàm addproduct có để add liên kết 2 chiều
         if (Objects.nonNull(request.products())){
             for(ProductRequest product : request.products()){
                 Product pro = categoryMapper.toProductEntity(product);
                 category.addProduct(pro);
             }
-
         }
         Category saved = categoryRepository.save(category);
         return categoryMapper.toResponse(saved);
         }
-
-
-
-
-//        // Cách 2 : k dùng addProduct bên phía entity nữa
-//        List<Product> productList = new ArrayList<>();
-//
-//        if (Objects.nonNull(request.products())) {
-//            for (ProductRequest product : request.products()) {
-//                Product pro = categoryMapper.toProductEntity(product);
-//                pro.setCategory(category);
-//                productList.add(pro);
-//            }
-//        }
-//
-//        category.setProducts(productList);
-//
-//        // Cách viết code gọn hơn :
-/// /        category.setProducts(
-/// /                request.products() == null
-/// /                        ? new ArrayList<>()
-/// /                        : request.products().stream()
-/// /                        .map(categoryMapper::toProductEntity)
-/// /                        .peek(product -> product.setCategory(category))
-/// /                        .toList()
-/// /        );
-//        return categoryRepository.save(category);
-//    }
-
-
-
     // Cập nhật Category
     @Override
     public CategoryResponse updateCategory(Long carId, CategoryRequest request) {
@@ -122,11 +88,6 @@ public class ICategoryService implements CategoryService {
 
     }
 
-    // TODO [GetID - Bước 4]: Implement getID(Long id) (nhớ đổi kiểu trả về thành CategoryResponse khớp với CategoryService)
-    // 1. Gắn @Transactional(readOnly = true) cho tối ưu query chỉ đọc
-    // 2. Gọi categoryRepository.findByIdWithProducts(id) (đã viết LEFT JOIN FETCH sẵn trong CategoryRepository để lấy luôn products trong 1 câu SQL, tránh N+1)
-    // 3. Nếu không tìm thấy -> .orElseThrow(() -> new RuntimeException("Không tìm thấy category với id: " + id))
-    // 4. Map entity vừa tìm được sang DTO bằng categoryMapper.toResponse(category) rồi return
     @Transactional(readOnly = true)
     @Override
     public CategoryResponse getID(Long id) {
@@ -134,12 +95,6 @@ public class ICategoryService implements CategoryService {
         return categoryMapper.toResponse(category);
     }
 
-    // TODO [GetAll - Bước 4]: Implement getAll() (nhớ bỏ tham số CategoryRequest và đổi kiểu trả về thành List<CategoryResponse>)
-    // 1. Gắn @Transactional(readOnly = true)
-    // 2. Gọi List<Category> categories = categoryRepository.findAllWithProducts(); (tránh N+1 nhờ LEFT JOIN FETCH)
-    // 3. Map từng Category sang CategoryResponse rồi return:
-    //    - Cách 1: return categories.stream().map(categoryMapper::toResponse).toList();
-    //    - Cách 2: return categoryMapper.toResponseList(categories); (nếu đã khai báo trong CategoryMapper)
     @Transactional(readOnly = true)
     @Override
     public List<CategoryResponse> getAll() {

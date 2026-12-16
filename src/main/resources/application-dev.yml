@@ -10,3 +10,6 @@ spring:
       password: password123
 server:
   port : 8090
+jwt:
+    secret: "xMo9RwzUOlKiwxa9Z59cKTCU+3Rfpw4uJ/rYUPuRl/c="
+    expiration: 3600000

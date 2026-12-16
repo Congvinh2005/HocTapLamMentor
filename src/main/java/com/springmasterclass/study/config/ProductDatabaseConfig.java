@@ -52,7 +52,6 @@ public class ProductDatabaseConfig {
     public DataSource productDataSource() {
         return DataSourceBuilder.create().build();
     }
-
     /**
      * Khởi tạo EntityManagerFactory (Hibernate/JPA) riêng cho product_db.
      * - @DependsOn("productFlyway"): Bắt buộc Flyway chạy migration cho product_db XONG TRƯỚC, rồi Hibernate mới khởi tạo/validate bảng.
