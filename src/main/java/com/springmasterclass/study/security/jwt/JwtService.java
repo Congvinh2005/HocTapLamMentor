@@ -34,6 +34,11 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         claims.put("roles", roles);
+
+        List<String> authorities = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+        claims.put("authorities",authorities);
         return createToken(claims, userDetails.getUsername());
     }
 
@@ -62,6 +67,12 @@ public class JwtService {
     public String extractUsername(String token){
         return extractClaims(token, Claims::getSubject);
     }
+
+    // TODO [Bài 1.2]: Viết thêm (hoặc sửa) hàm extractAuthorities(String token) để đọc claim "authorities" từ JWT:
+     @SuppressWarnings("unchecked")
+     public List<String> extractAuthorities(String token) {
+         return extractClaims(token, claims -> claims.get("authorities", List.class));
+     }
 
     @SuppressWarnings("unchecked")
     public List<String> extractRoles(String token) {

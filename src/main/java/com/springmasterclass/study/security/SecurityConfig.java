@@ -30,7 +30,7 @@ public class SecurityConfig {
         UserDetails userDetails = User.builder()
                 .username("admin")
                 .password("$2a$12$EoJ8D1Yq4rRND8A/DLV8Xe1w0Ya7rLtSk9qRoliOezfNCtE3Jwd4m")
-                .roles("ADMIN")
+                .roles("ADMIN", "USER", "MANAGER")
                 .build();
         return new InMemoryUserDetailsManager(userDetails);
 
